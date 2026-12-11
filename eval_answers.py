@@ -23,6 +23,7 @@ import os
 import re
 import statistics
 import sys
+
 import rag
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,7 +45,8 @@ HINWEIS: {note}
 
 Bewerte zwei Dimensionen, jeweils 0 oder 1:
 - groundedness: 1 wenn jede Aussage der Antwort aus dem Kontext belegt ist, sonst 0.
-- correctness: 1 wenn die Antwort die erwarteten Fakten trifft und nichts Falsches behauptet, sonst 0.
+- correctness: 1 wenn die Antwort die erwarteten Fakten trifft und nichts
+  Falsches behauptet, sonst 0.
 
 Antworte ausschliesslich mit JSON:
 {{"groundedness": 0 oder 1, "correctness": 0 oder 1, "reason": "ein kurzer Satz"}}"""

@@ -11,6 +11,7 @@ Referenced from promptfooconfig.yaml as:
 """
 import json
 import sys
+
 import rag
 
 

@@ -1,2 +1,6 @@
 line-length = 100
 exclude = ["examples"]
+
+[lint]
+# Explicit rule set so the result does not drift with the ruff version.
+select = ["E", "W", "F", "I", "UP", "B", "C4"]

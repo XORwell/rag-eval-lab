@@ -10,15 +10,15 @@ Usage:
   python3 rag.py ask "<question>"      single question, prints answer and sources
   python3 rag.py run [--runs N]        all questions from questions.json, N times each
 """
+import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 import urllib.request
 import uuid
-import argparse
-import re
 
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "bge-m3")
@@ -119,7 +119,7 @@ def embed(texts):
 
 
 def cosine(a, b):
-    num = sum(x * y for x, y in zip(a, b))
+    num = sum(x * y for x, y in zip(a, b, strict=True))
     na = math.sqrt(sum(x * x for x in a))
     nb = math.sqrt(sum(y * y for y in b))
     return num / (na * nb) if na and nb else 0.0
@@ -134,12 +134,12 @@ def build_index():
         for i, c in enumerate(chunk(text)):
             chunks.append({"doc": name, "chunk_id": f"{name}#{i}", "text": c})
     vecs = embed([c["text"] for c in chunks])
-    for c, v in zip(chunks, vecs):
+    for c, v in zip(chunks, vecs, strict=True):
         c["vec"] = v
     os.makedirs(RUNS, exist_ok=True)
     json.dump({"embed_model": EMBED_MODEL, "chunk_chars": CHUNK_CHARS, "chunks": chunks},
               open(INDEX, "w"), ensure_ascii=False)
-    print(f"indexed {len(chunks)} chunks from {len(set(c['doc'] for c in chunks))} docs "
+    print(f"indexed {len(chunks)} chunks from {len({c['doc'] for c in chunks})} docs "
           f"-> {INDEX} (chunk_chars={CHUNK_CHARS}, model={EMBED_MODEL})")
 
 
@@ -181,7 +181,8 @@ def answer(question, qid="ad-hoc", run_id=None, idx=None, k=TOP_K):
           "prompt_tokens": res.get("prompt_eval_count"),
           "output_tokens": res.get("eval_count")})
     return {"run_id": run_id, "question_id": qid, "question": question,
-            "answer": text, "hits": [{k2: h[k2] for k2 in ("doc", "chunk_id", "score")} for h in hits]}
+            "answer": text,
+            "hits": [{k2: h[k2] for k2 in ("doc", "chunk_id", "score")} for h in hits]}
 
 
 def main():

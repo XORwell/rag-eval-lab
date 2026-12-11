@@ -19,7 +19,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install test tooling
-        run: pip install pytest ruff
+        # ruff pinned: an unpinned ruff changes its default rules between
+        # releases and turns a green build red without a code change
+        run: pip install pytest ruff==0.17.7
       - name: Lint
         run: ruff check .
       - name: Gold data checks

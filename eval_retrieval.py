@@ -11,6 +11,7 @@ Usage:
 import argparse
 import json
 import os
+
 import rag
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +36,9 @@ def evaluate(idx, questions, k):
                 break
         rr_sum += rr
         rows.append((q["id"], q["kind"], "yes" if hit else "NO", f"{rr:.2f}", docs))
-    return rows, (recall_hits / scored if scored else 0.0), (rr_sum / scored if scored else 0.0), scored
+    recall = recall_hits / scored if scored else 0.0
+    mrr = rr_sum / scored if scored else 0.0
+    return rows, recall, mrr, scored
 
 
 def main():
