@@ -17,7 +17,12 @@ Usage:
   python3 eval_answers.py                     judge runs/answers.json
   python3 eval_answers.py --no-judge          deterministic layer only, seconds instead of minutes
 """
-import argparse, json, os, re, statistics, sys
+import argparse
+import json
+import os
+import re
+import statistics
+import sys
 import rag
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -8,7 +8,9 @@ Usage:
   python3 eval_retrieval.py              recall@3 and MRR with the current index
   python3 eval_retrieval.py --k 1 3 5    sweep over k
 """
-import argparse, json, os, sys
+import argparse
+import json
+import os
 import rag
 
 HERE = os.path.dirname(os.path.abspath(__file__))

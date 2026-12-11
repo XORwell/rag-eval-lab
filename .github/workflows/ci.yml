@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dataset:
+    # No model in CI: these checks prove the gold data is still intact, which is
+    # what makes the model-dependent runs meaningful on a developer machine.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test tooling
+        run: pip install pytest ruff
+      - name: Lint
+        run: ruff check .
+      - name: Gold data checks
+        run: pytest tests/ -v --tb=short
+      - name: questions.json parses and covers every kind
+        run: |
+          python3 - <<'PY'
+          import json
+          qs = json.load(open("questions.json"))
+          kinds = {q["kind"] for q in qs}
+          assert {"answerable", "unanswerable", "conflict", "injection"} <= kinds, kinds
+          print(f"{len(qs)} questions, kinds: {sorted(kinds)}")
+          PY

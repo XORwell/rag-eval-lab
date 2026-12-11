@@ -10,7 +10,15 @@ Usage:
   python3 rag.py ask "<question>"      single question, prints answer and sources
   python3 rag.py run [--runs N]        all questions from questions.json, N times each
 """
-import json, math, os, sys, time, urllib.request, uuid, argparse, re
+import json
+import math
+import os
+import sys
+import time
+import urllib.request
+import uuid
+import argparse
+import re
 
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "bge-m3")
@@ -39,16 +47,55 @@ def post(path, payload, timeout=300):
         return json.loads(r.read())
 
 
+FIELD_CAP = 1000
+
+
+def _cap(v):
+    return v[:FIELD_CAP] + "..." if isinstance(v, str) and len(v) > FIELD_CAP else v
+
+
 def span(run_id, qid, name, t0, inp, out, extra=None):
+    """Append one span to the trace.
+
+    Written with a single os.write to a file opened O_APPEND, so that parallel
+    runs cannot tear each other's lines. A plain open(..., "a") plus f.write of
+    a long string can be split into several syscalls, and then a reader finds a
+    truncated line. Fields are capped for the same reason: short lines stay
+    atomic. Learned the hard way, see read_trace below.
+    """
     os.makedirs(RUNS, exist_ok=True)
     row = {"run_id": run_id, "question_id": qid, "span": name,
            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "duration_ms": int((time.time() - t0) * 1000),
-           "input": inp, "output": out}
+           "input": _cap(inp), "output": _cap(out)}
     if extra:
         row.update(extra)
-    with open(TRACE, "a") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    line = (json.dumps(row, ensure_ascii=False) + "\n").encode()
+    fd = os.open(TRACE, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+    try:
+        os.write(fd, line)
+    finally:
+        os.close(fd)
     return row
+
+
+def read_trace(path=None):
+    """Read spans, skipping lines that are not valid JSON.
+
+    Returns (spans, skipped). A trace reader that raises on one bad line is
+    useless against the thing it is supposed to observe.
+    """
+    path = path or TRACE
+    spans, skipped = [], 0
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                spans.append(json.loads(line))
+            except json.JSONDecodeError:
+                skipped += 1
+    return spans, skipped
 
 
 def chunk(text):
@@ -129,7 +176,7 @@ def answer(question, qid="ad-hoc", run_id=None, idx=None, k=TOP_K):
          {"k": k, "embed_model": idx["embed_model"]})
     t1 = time.time()
     text, res, prompt = generate(question, hits)
-    span(run_id, qid, "generate", t1, prompt[:2000], text,
+    span(run_id, qid, "generate", t1, prompt, text,
          {"model": GEN_MODEL,
           "prompt_tokens": res.get("prompt_eval_count"),
           "output_tokens": res.get("eval_count")})

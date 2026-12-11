@@ -20,10 +20,11 @@ echo; echo "== 4. gates and judge =="
 python3 eval_answers.py
 
 echo; echo "== 5. trace =="
-echo "spans: $(wc -l < runs/trace.jsonl) in runs/trace.jsonl"
 python3 - <<'PY'
-import json, collections, statistics
-rows = [json.loads(l) for l in open("runs/trace.jsonl")]
+import collections, statistics
+import rag
+rows, skipped = rag.read_trace()
+print(f"  spans: {len(rows)} in runs/trace.jsonl" + (f", {skipped} unreadable" if skipped else ""))
 by = collections.defaultdict(list)
 for r in rows:
     by[r["span"]].append(r["duration_ms"])

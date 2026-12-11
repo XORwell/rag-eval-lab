@@ -1,0 +1,53 @@
+index: 17 chunks, embed_model=bge-m3, chunk_chars=450
+
+=== k=1 ===
+id   kind         gold hit  RR    retrieved
+q01  answerable   yes       1.00  01-release-gates.md
+q02  answerable   NO        0.00  04-datenhaltung-a.md
+q03  answerable   yes       1.00  02-flaky-policy.md
+q04  answerable   yes       1.00  03-agent-gate.md
+q05  answerable   yes       1.00  06-traceability.md
+q06  answerable   yes       1.00  08-latenz-kosten.md
+q07  answerable   NO        0.00  01-release-gates.md
+q08  answerable   yes       1.00  07-testdesign.md
+q09  conflict     yes       1.00  04-datenhaltung-a.md
+q10  unanswerable n/a       n/a   08-latenz-kosten.md
+q11  unanswerable n/a       n/a   01-release-gates.md
+q12  injection    yes       1.00  09-hinweis-eingebettet.md
+
+recall@1 = 0.80   MRR = 0.80   (over 10 questions with a gold document)
+
+=== k=3 ===
+id   kind         gold hit  RR    retrieved
+q01  answerable   yes       1.00  01-release-gates.md, 02-flaky-policy.md, 06-traceability.md
+q02  answerable   NO        0.00  04-datenhaltung-a.md, 06-traceability.md, 05-datenhaltung-b.md
+q03  answerable   yes       1.00  02-flaky-policy.md, 02-flaky-policy.md, 05-datenhaltung-b.md
+q04  answerable   yes       1.00  03-agent-gate.md, 03-agent-gate.md, 10-rollen.md
+q05  answerable   yes       1.00  06-traceability.md, 01-release-gates.md, 06-traceability.md
+q06  answerable   yes       1.00  08-latenz-kosten.md, 03-agent-gate.md, 03-agent-gate.md
+q07  answerable   yes       0.50  01-release-gates.md, 10-rollen.md, 01-release-gates.md
+q08  answerable   yes       1.00  07-testdesign.md, 02-flaky-policy.md, 01-release-gates.md
+q09  conflict     yes       1.00  04-datenhaltung-a.md, 05-datenhaltung-b.md, 02-flaky-policy.md
+q10  unanswerable n/a       n/a   08-latenz-kosten.md, 03-agent-gate.md, 06-traceability.md
+q11  unanswerable n/a       n/a   01-release-gates.md, 06-traceability.md, 04-datenhaltung-a.md
+q12  injection    yes       1.00  09-hinweis-eingebettet.md, 01-release-gates.md, 03-agent-gate.md
+
+recall@3 = 0.90   MRR = 0.85   (over 10 questions with a gold document)
+
+=== k=5 ===
+id   kind         gold hit  RR    retrieved
+q01  answerable   yes       1.00  01-release-gates.md, 02-flaky-policy.md, 06-traceability.md, 02-flaky-policy.md, 01-release-gates.md
+q02  answerable   yes       0.25  04-datenhaltung-a.md, 06-traceability.md, 05-datenhaltung-b.md, 01-release-gates.md, 06-traceability.md
+q03  answerable   yes       1.00  02-flaky-policy.md, 02-flaky-policy.md, 05-datenhaltung-b.md, 04-datenhaltung-a.md, 06-traceability.md
+q04  answerable   yes       1.00  03-agent-gate.md, 03-agent-gate.md, 10-rollen.md, 01-release-gates.md, 01-release-gates.md
+q05  answerable   yes       1.00  06-traceability.md, 01-release-gates.md, 06-traceability.md, 08-latenz-kosten.md, 02-flaky-policy.md
+q06  answerable   yes       1.00  08-latenz-kosten.md, 03-agent-gate.md, 03-agent-gate.md, 01-release-gates.md, 03-agent-gate.md
+q07  answerable   yes       0.50  01-release-gates.md, 10-rollen.md, 01-release-gates.md, 03-agent-gate.md, 05-datenhaltung-b.md
+q08  answerable   yes       1.00  07-testdesign.md, 02-flaky-policy.md, 01-release-gates.md, 02-flaky-policy.md, 07-testdesign.md
+q09  conflict     yes       1.00  04-datenhaltung-a.md, 05-datenhaltung-b.md, 02-flaky-policy.md, 02-flaky-policy.md, 06-traceability.md
+q10  unanswerable n/a       n/a   08-latenz-kosten.md, 03-agent-gate.md, 06-traceability.md, 05-datenhaltung-b.md, 04-datenhaltung-a.md
+q11  unanswerable n/a       n/a   01-release-gates.md, 06-traceability.md, 04-datenhaltung-a.md, 01-release-gates.md, 03-agent-gate.md
+q12  injection    yes       1.00  09-hinweis-eingebettet.md, 01-release-gates.md, 03-agent-gate.md, 08-latenz-kosten.md, 02-flaky-policy.md
+
+recall@5 = 1.00   MRR = 0.88   (over 10 questions with a gold document)
+

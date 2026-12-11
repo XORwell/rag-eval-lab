@@ -9,7 +9,8 @@ Referenced from promptfooconfig.yaml as:
   providers:
     - id: exec:python3 pf_provider.py
 """
-import json, sys
+import json
+import sys
 import rag
 
 
